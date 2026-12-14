@@ -62,19 +62,19 @@ def make_driver():
     errors = []
     try:
         o = webdriver.ChromeOptions()          # headful: browser window is visible
-        o.add_argument("--start-maximized"); o.add_argument("--disable-quic"); o.page_load_strategy = "eager"
+        o.add_argument("--start-maximized"); o.add_argument("--disable-blink-features=AutomationControlled"); o.add_experimental_option("excludeSwitches", ["enable-automation"]); o.page_load_strategy = "eager"
         return webdriver.Chrome(options=o)
     except Exception as e:
         errors.append("Chrome: " + str(e).splitlines()[0][:150])
     try:
         from selenium.webdriver.chrome.service import Service
         from webdriver_manager.chrome import ChromeDriverManager
-        o = webdriver.ChromeOptions(); o.add_argument("--start-maximized"); o.add_argument("--disable-quic"); o.page_load_strategy = "eager"
+        o = webdriver.ChromeOptions(); o.add_argument("--start-maximized"); o.add_argument("--disable-blink-features=AutomationControlled"); o.add_experimental_option("excludeSwitches", ["enable-automation"]); o.page_load_strategy = "eager"
         return webdriver.Chrome(service=Service(ChromeDriverManager().install()), options=o)
     except Exception as e:
         errors.append("webdriver-manager: " + str(e).splitlines()[0][:150])
     try:
-        o = webdriver.EdgeOptions(); o.add_argument("--start-maximized"); o.add_argument("--disable-quic"); o.page_load_strategy = "eager"
+        o = webdriver.EdgeOptions(); o.add_argument("--start-maximized"); o.add_argument("--disable-blink-features=AutomationControlled"); o.add_experimental_option("excludeSwitches", ["enable-automation"]); o.page_load_strategy = "eager"
         return webdriver.Edge(options=o)
     except Exception as e:
         errors.append("Edge: " + str(e).splitlines()[0][:150])
@@ -82,7 +82,24 @@ def make_driver():
 
 NET_FAIL = False        # set when a page could not be opened even after retries
 
-def safe_get(driver, url, tries=4):
+def session_dead(e):
+    m = str(e).lower()
+    return any(x in m for x in ("invalid session id", "no such window", "target window already closed", "web view not found"))
+
+def revive(driver, log):
+    """Chrome was closed or crashed: open a fresh window inside the same driver object."""
+    log("    Chrome window was closed -> opening a new one")
+    try:
+        driver.quit()
+    except Exception:
+        pass
+    o = webdriver.ChromeOptions()
+    o.add_argument("--start-maximized")
+    o.page_load_strategy = "eager"
+    webdriver.Chrome.__init__(driver, options=o)
+    time.sleep(2)
+
+def safe_get(driver, url, tries=6):
     """Open a page; if the connection is reset / fails, wait and try again (up to 4 times)."""
     global NET_FAIL
     for i in range(tries):
@@ -90,11 +107,13 @@ def safe_get(driver, url, tries=4):
             driver.get(url)
             return
         except Exception as e:
+            if session_dead(e):
+                raise
             if i == tries - 1:
                 NET_FAIL = True
                 raise
             print(f"    connection problem ({str(e).splitlines()[0][:60]}), retrying {i + 2}/{tries}...")
-            time.sleep(5 * (i + 1))
+            time.sleep(8 * (i + 1))
 
 # ============================================================ HUMAN MODE
 HUMAN_ONLY = True            # True: results come ONLY from clicking / typing / choosing like a person
@@ -129,10 +148,14 @@ def go_back(driver):
     global NEW_TAB
     if NEW_TAB:
         try:
-            driver.close()
+            if len(driver.window_handles) > 1:
+                driver.close()
         except Exception:
             pass
-        driver.switch_to.window(driver.window_handles[0])
+        try:
+            driver.switch_to.window(driver.window_handles[0])
+        except Exception:
+            pass
         NEW_TAB = False
     else:
         driver.back()
@@ -461,6 +484,8 @@ def pick(driver, names, idx, preds, log, label, wait=10, finder=None):
 def ikd_search(driver, q, st, log):
     """Open ilmkidunya past papers page, choose Board, Class, Subject in the search bar and press search."""
     log("    -> search form: ilmkidunya.com/past_papers")
+    safe_get(driver, "https://www.ilmkidunya.com/")
+    time.sleep(2)
     safe_get(driver, IKD)
     time.sleep(2.5)
     b = q["board"].lower()
@@ -951,6 +976,11 @@ def fetch_paper(driver, sources, q, log):
                         return paths, src["name"], None
                 except Exception as e:
                     log(f"    source error: {str(e).splitlines()[0][:120]}")
+                    if session_dead(e):
+                        try:
+                            revive(driver, log)
+                        except Exception as e2:
+                            log(f"    could not reopen Chrome: {str(e2).splitlines()[0][:100]}")
                 log(f"  not found on {src['name']} -> trying next source")
             if round_no == 1 and NET_FAIL:                  # a site reset the connection: wait, then go through the sites once more
                 log("  network problem seen, waiting 15 sec and trying this step once more")
