@@ -1,0 +1,9 @@
+[
+  { "name": "Ilmkidunya", "type": "ilmkidunya", "url": "https://www.ilmkidunya.com/past_papers/" },
+  { "name": "Ustad360", "url": "https://www.ustad360.com/", "search_url": "https://www.ustad360.com/?s={query}" },
+  {
+    "name": "Eduvision",
+    "url": "https://www.eduvision.edu.pk/exam/",
+    "search_url": "https://www.eduvision.edu.pk/exam/index.php?board={board_name}&class={class_name}&subject={subject_name}&page=1"
+  }
+]

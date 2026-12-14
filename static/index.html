@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inter Past Papers · Scrapbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f4ead5; --cream2:#ecdcbc; --paper:#fcf7ea;
+  --burg:#6b1426; --burg2:#8c2238; --burg-deep:#3f0b17; --rose:#c98a94;
+  --ink:#3a2a22; --mut:#8a7565;
+  --hand:'Caveat','Segoe Script','Bradley Hand',cursive;
+  --type:'Special Elite','Courier New',monospace;
+  --serif:'Playfair Display',Georgia,'Times New Roman',serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; color:var(--ink); font-family:var(--type);
+  padding:46px 18px 70px;
+  background-color:var(--cream);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 1px 1px, rgba(107,20,38,.16) 1.2px, transparent 1.4px);
+  background-size:220px 220px, 26px 26px;
+}
+.wrap{max-width:1040px;margin:0 auto;position:relative}
+
+/* ---------- header ---------- */
+header{position:relative;text-align:center;margin-bottom:46px}
+.ribbon{
+  display:inline-block; background:var(--burg); color:var(--cream);
+  font-family:var(--serif); font-style:italic; font-weight:700;
+  font-size:clamp(1.9rem,5vw,3.1rem); letter-spacing:.01em;
+  padding:16px 64px 18px; transform:rotate(-1.2deg);
+  clip-path:polygon(0 0,100% 0,97.5% 50%,100% 100%,0 100%,2.5% 50%);
+  filter:drop-shadow(5px 7px 0 rgba(63,11,23,.25));
+}
+.sub{font-family:var(--hand);font-size:1.65rem;color:var(--burg);margin-top:14px;transform:rotate(.6deg)}
+.sticker{
+  position:absolute; right:2%; top:-18px; width:108px; height:108px; border-radius:50%;
+  background:var(--cream); border:3px solid var(--burg); color:var(--burg);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  font-family:var(--hand); font-weight:700; font-size:1.25rem; line-height:1; transform:rotate(12deg);
+  box-shadow:0 0 0 5px var(--cream), 0 0 0 7px var(--burg), 4px 6px 0 7px rgba(63,11,23,.15);
+}
+.sticker small{font-family:var(--type);font-size:.58rem;letter-spacing:.16em;margin-top:5px;text-transform:uppercase}
+@media(max-width:760px){.sticker{display:none}}
+
+/* ---------- layout ---------- */
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:42px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+
+.card{
+  position:relative; background:var(--paper); padding:40px 34px 34px;
+  box-shadow:0 1px 0 rgba(0,0,0,.05), 7px 9px 0 rgba(107,20,38,.13), 0 20px 34px rgba(58,42,34,.18);
+}
+.card::before{content:"";position:absolute;inset:11px;border:1.6px dashed rgba(107,20,38,.38);pointer-events:none}
+.card.left{transform:rotate(-.7deg)}
+.card.right{transform:rotate(.6deg);margin-top:20px}
+.tape{
+  position:absolute; width:128px; height:30px; top:-15px; left:50%; margin-left:-64px; transform:rotate(-3deg);
+  background:repeating-linear-gradient(135deg,rgba(107,20,38,.86) 0 9px,rgba(244,234,213,.9) 9px 18px);
+  opacity:.9; box-shadow:0 2px 3px rgba(0,0,0,.2);
+  clip-path:polygon(0 8%,3% 0,6% 10%,9% 0,12% 10%,100% 0,100% 100%,97% 92%,94% 100%,91% 90%,88% 100%,0 100%);
+}
+.card.right .tape{transform:rotate(4deg);background:repeating-linear-gradient(135deg,rgba(140,34,56,.8) 0 5px,rgba(244,234,213,.92) 5px 10px)}
+
+h2{
+  margin:0 0 22px; font-family:var(--serif); font-style:italic; font-size:1.6rem; color:var(--burg);
+  display:inline-block; position:relative; padding-bottom:4px;
+}
+h2::after{content:"";position:absolute;left:0;right:-14px;bottom:-2px;height:7px;
+  background:radial-gradient(circle at 4px 3.5px,var(--burg) 1.6px,transparent 2px) 0 0/10px 7px repeat-x;opacity:.55}
+
+/* ---------- form ---------- */
+.row{display:flex;gap:20px}.row>div{flex:1;min-width:0}
+label.lbl{display:block;font-family:var(--hand);font-size:1.28rem;font-weight:700;color:var(--burg);margin:18px 0 2px}
+select,input[type=number],input[type=text]{
+  width:100%; font:inherit; font-size:.98rem; color:var(--ink);
+  background:rgba(236,220,188,.38); border:0; border-bottom:2px solid var(--burg);
+  padding:10px 8px; outline:none; border-radius:2px 2px 0 0; transition:.18s;
+}
+select{
+  appearance:none; cursor:pointer; padding-right:30px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%236b1426' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 10px center;
+}
+select:focus,input:focus{background-color:rgba(201,138,148,.22);border-bottom-color:var(--burg-deep)}
+input::placeholder{color:#a8927f}
+option{background:var(--paper);color:var(--ink)}
+
+.chips{display:flex;flex-wrap:wrap;gap:12px 10px;margin-top:8px}
+.chip input{display:none}
+.chip span{
+  display:inline-block; padding:7px 15px; cursor:pointer; user-select:none;
+  font-size:.82rem; letter-spacing:.04em; color:var(--burg);
+  background:var(--cream2); border:1.6px solid var(--burg); border-radius:3px 12px 3px 12px;
+  transition:.15s; box-shadow:2px 3px 0 rgba(107,20,38,.18);
+}
+.chip:nth-child(odd) span{transform:rotate(-1.8deg)}
+.chip:nth-child(even) span{transform:rotate(1.4deg)}
+.chip:nth-child(3n) span{transform:rotate(-.4deg)}
+.chip span:hover{transform:rotate(0) translateY(-2px)}
+.chip input:checked + span{background:var(--burg);color:var(--cream);box-shadow:3px 4px 0 var(--burg-deep)}
+.chip input:checked + span::before{content:"✓ ";font-family:var(--hand);font-size:1.05rem}
+
+.stamp-btn{
+  display:block; width:100%; margin-top:30px; padding:17px 12px; cursor:pointer;
+  font-family:var(--type); font-size:1.08rem; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--cream); background:var(--burg); border:0; border-radius:3px;
+  box-shadow:inset 0 0 0 3px var(--burg), inset 0 0 0 5px rgba(244,234,213,.85), 5px 6px 0 var(--burg-deep);
+  transition:.14s;
+}
+.stamp-btn:hover{transform:translate(-1px,-2px);box-shadow:inset 0 0 0 3px var(--burg), inset 0 0 0 5px rgba(244,234,213,.85), 7px 9px 0 var(--burg-deep)}
+.stamp-btn:active{transform:translate(4px,5px);box-shadow:inset 0 0 0 3px var(--burg), inset 0 0 0 5px rgba(244,234,213,.85), 1px 1px 0 var(--burg-deep)}
+.stamp-btn:disabled{opacity:.55;cursor:wait;transform:none}
+.hint{font-family:var(--hand);font-size:1.25rem;color:var(--mut);text-align:center;margin-top:16px;transform:rotate(-.8deg)}
+
+/* ---------- progress ---------- */
+.status-row{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.status-stamp{
+  display:inline-block; padding:4px 14px; border:2.5px solid var(--mut); color:var(--mut);
+  font-size:.82rem; letter-spacing:.22em; text-transform:uppercase; border-radius:4px; transform:rotate(-4deg);
+  opacity:.85; transition:.2s;
+}
+.status-stamp.run{border-color:var(--burg);color:var(--burg);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+.status-note{font-family:var(--hand);font-size:1.3rem;color:var(--burg)}
+
+.note{
+  height:262px; overflow:auto; padding:3px 10px 3px 44px; white-space:pre-wrap;
+  font-size:.74rem; line-height:26px; color:var(--ink); position:relative; overflow-wrap:anywhere;
+  background:
+    linear-gradient(90deg,transparent 33px,rgba(140,34,56,.55) 33px 35px,transparent 35px),
+    repeating-linear-gradient(transparent 0 25px,rgba(107,20,38,.17) 25px 26px),
+    #fdf9ee;
+  border:1.5px solid rgba(107,20,38,.3); box-shadow:inset 0 2px 8px rgba(58,42,34,.1);
+}
+.note::-webkit-scrollbar{width:9px}.note::-webkit-scrollbar-thumb{background:var(--rose);border-radius:5px}
+
+.res{margin-top:22px;display:grid;gap:12px;max-height:300px;overflow:auto;padding:4px 6px 6px 2px}
+.ticket{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:11px 16px 11px 22px; position:relative; background:var(--cream2);
+  border:1.5px solid rgba(107,20,38,.45); font-size:.86rem;
+  box-shadow:3px 4px 0 rgba(107,20,38,.14);
+}
+.ticket::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;border-left:2px dotted rgba(107,20,38,.55)}
+.ticket:nth-child(odd){transform:rotate(-.5deg)}.ticket:nth-child(even){transform:rotate(.4deg)}
+.ticket b{font-weight:400;color:var(--burg-deep)}
+.ticket a{
+  font-family:var(--hand);font-size:1.3rem;font-weight:700;color:var(--cream);background:var(--burg);
+  padding:1px 14px 3px;text-decoration:none;border-radius:2px;white-space:nowrap;transition:.14s
+}
+.ticket a:hover{background:var(--burg-deep);transform:rotate(-2deg)}
+.ticket.bad{background:#f3dcd8;border-style:dashed}
+.ticket small{color:var(--burg2);font-family:var(--hand);font-size:1.15rem;line-height:1.1;text-align:right;max-width:55%}
+.ticket.bad b::before{content:"✗ ";color:var(--burg2)}
+.ticket.ok b::before{content:"✓ ";color:var(--burg)}
+
+footer{text-align:center;margin-top:54px;font-family:var(--hand);font-size:1.45rem;color:var(--burg);transform:rotate(-.5deg)}
+footer span{display:inline-block;border-bottom:2px dotted var(--rose);padding:0 10px 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="sticker">Punjab<br>Boards<small>Inter · FSc</small></div>
+    <div class="ribbon">Inter Past Papers</div>
+    <div class="sub">a little scrapbook of board exam papers, collected date by date</div>
+  </header>
+
+  <div class="grid">
+    <section class="card left">
+      <div class="tape"></div>
+      <h2>Search Settings</h2>
+
+      <div class="row">
+        <div>
+          <label class="lbl" for="cls">Class</label>
+          <select id="cls"><option value="1">Part 1 (1st Year)</option><option value="2" selected>Part 2 (2nd Year)</option></select>
+        </div>
+        <div>
+          <label class="lbl" for="board">Board</label>
+          <select id="board"><option>Lahore</option><option>Faisalabad</option><option>Gujranwala</option><option>Rawalpindi</option><option>Multan</option><option>Sargodha</option><option>Bahawalpur</option><option>DG Khan</option><option>Sahiwal</option></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div><label class="lbl" for="yf">Year from</label><input type="number" id="yf" value="2024" min="2000" max="2030"></div>
+        <div><label class="lbl" for="yt">Year to</label><input type="number" id="yt" value="2025" min="2000" max="2030"></div>
+      </div>
+
+      <label class="lbl" for="session">Session</label>
+      <select id="session"><option>Any</option><option>Annual</option><option>Supplementary</option></select>
+
+      <label class="lbl">Subjects</label>
+      <div class="chips" id="chips"></div>
+
+      <label class="lbl" for="custom">Custom subject (optional)</label>
+      <input type="text" id="custom" placeholder="e.g. Statistics">
+
+      <button class="stamp-btn" id="go">Start Scraping</button>
+      <div class="hint">A Chrome window will open by itself. Please do not close it.</div>
+    </section>
+
+    <section class="card right">
+      <div class="tape"></div>
+      <h2>Live Progress</h2>
+      <div class="status-row">
+        <span class="status-stamp" id="stamp">Idle</span>
+        <span class="status-note" id="st">No job running</span>
+      </div>
+      <div class="note" id="log">Every step will be written here...</div>
+      <div class="res" id="res"></div>
+    </section>
+  </div>
+
+  <footer><span>papers are saved in: Downloads &rarr; year &rarr; session</span></footer>
+</div>
+
+<script>
+const subjects=["Physics","Chemistry","Maths","Biology","English","Urdu","Computer Science","Islamiat","Pak Studies"];
+const $=id=>document.getElementById(id);
+const chips=$("chips");
+subjects.forEach((s,i)=>chips.insertAdjacentHTML("beforeend",
+  `<label class="chip"><input type="checkbox" value="${s}" ${i<1?"checked":""}><span>${s}</span></label>`));
+
+const thisYear=new Date().getFullYear();
+$("yf").max=thisYear; $("yt").max=thisYear;
+function clampYears(){ for(const id of ["yf","yt"]) if(+$(id).value>thisYear) $(id).value=thisYear; }
+$("yf").onchange=clampYears; $("yt").onchange=clampYears;
+
+$("go").onclick=async()=>{
+  const subs=[...chips.querySelectorAll("input:checked")].map(x=>x.value);
+  if($("custom").value.trim()) subs.push($("custom").value.trim());
+  clampYears();
+  if(!subs.length) return alert("Please select at least one subject");
+  const r=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    cls:$("cls").value,board:$("board").value,session:$("session").value,
+    year_from:$("yf").value,year_to:$("yt").value,subjects:subs})});
+  if(!r.ok) alert("A job is already running");
+};
+
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function poll(){
+  try{
+    const s=await (await fetch("/api/status")).json();
+    $("stamp").className="status-stamp"+(s.running?" run":"");
+    $("stamp").textContent=s.running?"Running":"Idle";
+    $("st").textContent=s.running?"Watch the Chrome window":"No job running";
+    $("go").disabled=s.running;
+    if(s.log.length){
+      const l=$("log"); const bottom=l.scrollTop+l.clientHeight>=l.scrollHeight-26;
+      l.textContent=s.log.join("\n"); if(bottom) l.scrollTop=l.scrollHeight;
+    }
+    $("res").innerHTML=s.results.map(r=>{
+      const name=esc(r.subject)+" "+esc(r.year)+(r.group?" · Group "+esc(r.group):"");
+      return r.ok
+        ?`<div class="ticket ok"><b>${name}</b><a href="/files/${encodeURI(r.file)}" target="_blank">Open PDF →</a></div>`
+        :`<div class="ticket bad"><b>${name}</b><small>${esc(r.error)}</small></div>`;
+    }).join("");
+  }catch(e){}
+}
+setInterval(poll,1200); poll();
+</script>
+</body>
+</html>
