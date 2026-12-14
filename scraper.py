@@ -428,6 +428,7 @@ def ikd_scan(driver, url, q, st, log, load=True):
             if ikd_match(info, q, any_year=True):
                 n_match += 1
                 st["papers"].setdefault(href, info)
+                st.setdefault("pclass", {}).setdefault(href, st.get("cur_class"))
             continue
         h = urllib.parse.unquote(href).lower()
         if "/past_papers/" in h and h.endswith(".aspx") and "/past-paper" not in h and href not in st["tried"]:
@@ -481,7 +482,7 @@ def pick(driver, names, idx, preds, log, label, wait=10, finder=None):
     log(f"    {label}: no match. Options on page: {[t for _, t in opts][:30]}")
     return None
 
-def ikd_search(driver, q, st, log):
+def ikd_search(driver, q, st, log, want_class=None):
     """Open ilmkidunya past papers page, choose Board, Class, Subject in the search bar and press search."""
     log("    -> search form: ilmkidunya.com/past_papers")
     safe_get(driver, "https://www.ilmkidunya.com/")
@@ -521,14 +522,22 @@ def ikd_search(driver, q, st, log):
     log(f"    class options: {[t for _, t in copts]}")
     cands = [(v, t) for v, t in copts if v and class_ok(norm(t), q)]
     cands.sort(key=lambda x: 0 if re.search(r"fsc|f\.sc|inter", x[1].lower()) else 1)
+    st["cand_vals"] = [v for v, _ in cands]
+    done = st.setdefault("done_classes", set())
+    cands = [c for c in cands if c[0] == want_class] if want_class else [c for c in cands if c[0] not in done]
     sj = None
+    cls_val = None
     for v, t in cands:
+        done.add(v)
         Select(find_select(driver, ["classId", "classDropdown"], 1)).select_by_value(v)
         log(f"    Class: {t}")
         time.sleep(2)
         sj = pick(driver, ["subjectId", "subjectDropdown"], 2,
                   [lambda t: subject_ok(t, q) and class_ok(t, q), lambda t: subject_ok(t, q)], log, "Subject", wait=6)
-        if sj: break
+        if sj:
+            cls_val = v
+            st["cur_class"] = v
+            break
     if not sj: return
     # press the search button like a person (mouse move + click)
     for css in (".banner-form button", ".banner-form a.btn", ".banner-form input[type=submit]",
@@ -554,6 +563,7 @@ def ikd_search(driver, q, st, log):
         safe_get(driver, f"{IKD}search_papers.aspx?boardid={vals[0]}&classId={vals[1]}&subjectid={vals[2]}")
         time.sleep(2)
     st["results_url"] = driver.current_url
+    st.setdefault("res_by_class", {})[cls_val] = driver.current_url
     log(f"    results page: {driver.current_url[:100]}")
     links = ikd_scan(driver, driver.current_url, q, st, log, load=False)
     pages = [h for h, _ in links if "search_papers" in h.lower() and h not in st["tried"]]
@@ -569,12 +579,15 @@ def ikd_search(driver, q, st, log):
         else:
             ikd_scan(driver, h, q, st, log)
 
-def ikd_ensure_results(driver, q, st, log):
+def ikd_ensure_results(driver, q, st, log, href=None):
     """Be on the search results page (search again like a person if the browser went elsewhere)."""
-    if st.get("results_url") and driver.current_url == st["results_url"]:
+    need = st.get("pclass", {}).get(href) if href else None
+    want = st.get("res_by_class", {}).get(need) if need else st.get("results_url")
+    if want and driver.current_url == want:
         return True
-    ikd_search(driver, q, st, log)
-    return bool(st.get("results_url")) and driver.current_url == st["results_url"]
+    ikd_search(driver, q, st, log, want_class=need)
+    want = st.get("res_by_class", {}).get(need) if need else st.get("results_url")
+    return bool(want) and driver.current_url == want
 
 def ikd_complete(found):
     groups = {}
@@ -642,6 +655,18 @@ def ikd_fetch(driver, q, log, mode="url"):
                 ikd_search(driver, q, st, log)
             except Exception as e:
                 log(f"    search form error: {str(e).splitlines()[0][:120]}")
+        for _ in range(3):                                   # year missing? try the other matching class (e.g. 12th after FSc Part 2)
+            if ikd_complete(year_found())[0]:
+                break
+            left = [v for v in st.get("cand_vals", []) if v not in st.get("done_classes", set())]
+            if not left or st.get("search_tries", 0) >= 8:
+                break
+            st["search_tries"] = st.get("search_tries", 0) + 1
+            try:
+                ikd_search(driver, q, st, log)
+            except Exception as e:
+                log(f"    search form error: {str(e).splitlines()[0][:120]}")
+                break
     else:                                                    # STEP 2: old way, direct pages
         if st["stage"] == 0:                                 # class + board listing pages
             for u in (f"{IKD}{slug}{cl}-past-papers.aspx", f"{IKD}{slug}-board-past-papers.aspx"):
@@ -681,7 +706,7 @@ def ikd_fetch(driver, q, log, mode="url"):
         for kind in ("objective", "subjective", "paper"):
             if kind not in kinds: continue
             if re.search(r"suppl|supply", kinds[kind].lower()): sess = "Supplementary"
-            if HUMAN_ONLY and not ikd_ensure_results(driver, q, st, log):
+            if HUMAN_ONLY and not ikd_ensure_results(driver, q, st, log, kinds[kind]):
                 raise RuntimeError("could not get back to the results page")
             srcs = ikd_images(driver, kinds[kind], human=HUMAN_ONLY)
             if not srcs:
